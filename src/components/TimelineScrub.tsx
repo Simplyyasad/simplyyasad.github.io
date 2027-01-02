@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sfx } from "../lib/sound";
 
 export function TimelineScrub() {
   const [progress, setProgress] = useState(0);
+  const lastStepRef = useRef(0);
 
   useEffect(() => {
     let ticking = false;
@@ -10,6 +12,13 @@ export function TimelineScrub() {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       setProgress(p);
+
+      // Subtle analog film-gate tick on every 10% timeline checkpoint
+      const step = Math.floor(p * 10);
+      if (step !== lastStepRef.current && window.scrollY > 40) {
+        lastStepRef.current = step;
+        sfx.playScrollTick();
+      }
     };
     const onScroll = () => {
       if (!ticking) {

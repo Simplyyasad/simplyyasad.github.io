@@ -1,18 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 
+/**
+ * Minimal Lusion-style precision cursor:
+ * Crisp dot + silky trailing hairline ring with mix-blend-mode: difference.
+ * Expands subtly on interactive elements — zero text popup pills.
+ */
 export function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
-  const [label, setLabel] = useState("");
-  const [visible, setVisible] = useState(false);
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const hoverRef = useRef(false);
+  const downRef = useRef(false);
+  const visibleRef = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
     const update = () => setEnabled(mq.matches);
     update();
     mq.addEventListener("change", update);
-    const onTouch = () => setVisible(false);
+    const onTouch = () => {
+      visibleRef.current = false;
+      if (dotRef.current) dotRef.current.style.opacity = "0";
+      if (ringRef.current) ringRef.current.style.opacity = "0";
+    };
     window.addEventListener("touchstart", onTouch, { passive: true });
     return () => {
       mq.removeEventListener("change", update);
@@ -28,90 +38,82 @@ export function CustomCursor() {
     document.body.classList.add("has-cursor");
 
     const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    const ring = { x: pos.x, y: pos.y };
+    const ring = { x: pos.x, y: pos.y, scale: 1 };
     let raf = 0;
 
-    const updateTargetLabel = (target: Element | null) => {
-      const el = target as HTMLElement | null;
-      const tagged = el?.closest("[data-cursor]") as HTMLElement | null;
-      if (tagged) {
-        setLabel(tagged.dataset.cursor || "");
-      } else if (el?.closest("a, button, [role='button']")) {
-        setLabel(" ");
-      } else {
-        setLabel("");
+    const checkHover = (target: Element | null) => {
+      const hit = Boolean(target?.closest("a, button, [role='button'], input[type='range'], [data-cursor]"));
+      hoverRef.current = hit;
+      if (ringRef.current) {
+        ringRef.current.classList.toggle("is-hover", hit);
       }
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") {
-        setVisible(false);
+        visibleRef.current = false;
         return;
       }
       pos.x = e.clientX;
       pos.y = e.clientY;
-      setVisible(true);
-      updateTargetLabel(e.target as Element | null);
+      visibleRef.current = true;
+      checkHover(e.target as Element | null);
     };
 
-    const onClick = () => {
-      window.setTimeout(() => {
-        updateTargetLabel(document.elementFromPoint(pos.x, pos.y));
-      }, 60);
+    const onDown = () => {
+      downRef.current = true;
     };
 
-    const onLeave = () => setVisible(false);
+    const onUp = () => {
+      downRef.current = false;
+      checkHover(document.elementFromPoint(pos.x, pos.y));
+    };
+
+    const onLeave = () => {
+      visibleRef.current = false;
+    };
 
     const tick = () => {
-      ring.x += (pos.x - ring.x) * 0.16;
-      ring.y += (pos.y - ring.y) * 0.16;
+      ring.x += (pos.x - ring.x) * 0.14;
+      ring.y += (pos.y - ring.y) * 0.14;
+      const targetScale = downRef.current ? 0.72 : hoverRef.current ? 1.55 : 1;
+      ring.scale += (targetScale - ring.scale) * 0.18;
+
+      const opacity = visibleRef.current ? "1" : "0";
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+        const dotScale = hoverRef.current ? 0.55 : downRef.current ? 1.35 : 1;
+        dotRef.current.style.opacity = opacity;
+        dotRef.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${dotScale})`;
       }
       if (ringRef.current) {
-        const w = label && label.trim().length > 0 ? 78 : label === " " ? 44 : 28;
-        const h = label && label.trim().length > 0 ? 34 : w;
-        ringRef.current.style.width = `${w}px`;
-        ringRef.current.style.height = `${h}px`;
-        ringRef.current.style.marginLeft = `${-w / 2}px`;
-        ringRef.current.style.marginTop = `${-h / 2}px`;
-        ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0)`;
+        ringRef.current.style.opacity = opacity;
+        ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0) scale(${ring.scale})`;
       }
       raf = requestAnimationFrame(tick);
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("click", onClick, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     raf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("click", onClick);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
       document.removeEventListener("pointerleave", onLeave);
       document.body.classList.remove("has-cursor");
     };
-  }, [enabled, label]);
+  }, [enabled]);
 
   if (!enabled) return null;
 
-  const isPill = label.trim().length > 0;
-
   return (
     <div className="cursor-root" aria-hidden="true">
-      <div
-        ref={dotRef}
-        className="cursor-dot"
-        style={{ opacity: visible && !isPill ? 1 : 0 }}
-      />
-      <div
-        ref={ringRef}
-        className={`cursor-ring${isPill ? " active" : ""}`}
-        style={{ opacity: visible ? 1 : 0 }}
-      >
-        {isPill ? label : ""}
-      </div>
+      <div ref={dotRef} className="cursor-dot" style={{ opacity: 0 }} />
+      <div ref={ringRef} className="cursor-ring" style={{ opacity: 0 }} />
     </div>
   );
 }

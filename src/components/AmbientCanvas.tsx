@@ -59,25 +59,27 @@ export function AmbientCanvas({ theme }: AmbientCanvasProps) {
 
       ctx.clearRect(0, 0, width, height);
       const colors = PALETTES[themeRef.current];
-      const baseR = Math.max(width, height) * 0.42;
+      const baseR = Math.max(width, height) * 0.44;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const sp = Math.min(1, Math.max(0, window.scrollY / maxScroll));
 
       const orbs = [
         {
           x: mouse.x,
           y: mouse.y,
-          r: baseR * 0.9,
+          r: baseR * (0.85 + Math.sin(sp * Math.PI) * 0.14),
           c: colors[0],
         },
         {
-          x: width * (0.24 + Math.sin(t * 0.9) * 0.14),
-          y: height * (0.72 + Math.cos(t * 0.7) * 0.14),
-          r: baseR * 0.85,
+          x: width * (0.22 + sp * 0.56 + Math.sin(t * 0.9) * 0.1),
+          y: height * (0.72 - sp * 0.35 + Math.cos(t * 0.7) * 0.12),
+          r: baseR * 0.88,
           c: colors[1],
         },
         {
-          x: width * (0.8 + Math.cos(t * 0.65) * 0.12),
-          y: height * (0.25 + Math.sin(t * 0.85) * 0.12),
-          r: baseR * 0.62,
+          x: width * (0.82 - sp * 0.52 + Math.cos(t * 0.65) * 0.1),
+          y: height * (0.24 + sp * 0.45 + Math.sin(t * 0.85) * 0.1),
+          r: baseR * 0.64,
           c: colors[2],
         },
       ];

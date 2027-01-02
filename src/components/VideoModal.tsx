@@ -40,7 +40,7 @@ export function VideoModal({ project, onClose, onStep }: VideoModalProps) {
           transition={{ duration: 0.25 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
-              sfx.playClick();
+              sfx.playClose();
               onClose();
             }
           }}
@@ -58,10 +58,9 @@ export function VideoModal({ project, onClose, onStep }: VideoModalProps) {
               className="modal-close-btn"
               aria-label="Close video modal"
               onClick={() => {
-                sfx.playClick();
+                sfx.playClose();
                 onClose();
               }}
-              data-cursor="CLOSE"
             >
               <X size={18} />
             </button>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { CAPABILITIES, PROCESS_STEPS, PROFILE } from "../data/portfolio";
 import { sfx } from "../lib/sound";
+import { ParallaxFrame, ScrollBand } from "./ScrollMotion";
 
 export function ServicesAbout() {
   const [openIdx, setOpenIdx] = useState<string | null>(null);
@@ -10,7 +11,7 @@ export function ServicesAbout() {
   return (
     <>
       <section className="section-pad section-rule" id="services" aria-labelledby="servicesHeading">
-        <div className="container">
+        <ScrollBand className="container" yOffset={42}>
           <div className="list-head">
             <div>
               <span className="section-kicker mono">Capabilities</span>
@@ -25,20 +26,26 @@ export function ServicesAbout() {
           </div>
 
           <div className="editorial-list">
-            {CAPABILITIES.map((cap) => {
+            {CAPABILITIES.map((cap, i) => {
               const isOpen = openIdx === cap.index;
               return (
-                <div className={`editorial-row${isOpen ? " open" : ""}`} key={cap.index}>
+                <motion.div
+                  className={`editorial-row${isOpen ? " open" : ""}`}
+                  key={cap.index}
+                  initial={{ opacity: 0, y: 22 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, amount: "some" }}
+                  transition={{ duration: 0.5, delay: i * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                >
                   <button
                     type="button"
                     className="editorial-row-btn"
                     aria-expanded={isOpen}
                     onMouseEnter={() => sfx.playHover()}
                     onClick={() => {
-                      sfx.playClick();
+                      sfx.playAccordion(!isOpen);
                       setOpenIdx(isOpen ? null : cap.index);
                     }}
-                    data-cursor={isOpen ? "LESS" : "INFO"}
                   >
                     <span className="mono" style={{ color: "var(--text-2)" }}>
                       {cap.index}
@@ -74,7 +81,7 @@ export function ServicesAbout() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -84,9 +91,9 @@ export function ServicesAbout() {
               <motion.div
                 className="process-card"
                 key={step.index}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 26 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: false, amount: "some" }}
                 transition={{ duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
               >
                 <span className="mono" style={{ color: "var(--signal)" }}>
@@ -97,62 +104,58 @@ export function ServicesAbout() {
               </motion.div>
             ))}
           </div>
-        </div>
+        </ScrollBand>
       </section>
 
       <section className="section-pad section-rule" id="about" aria-labelledby="aboutHeading">
-        <div className="container about-layout">
-          <motion.div
-            className="about-photo-frame"
-            initial={{ opacity: 0, scale: 0.97 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <img src={PROFILE.profileImage} alt="Asad video editing workspace" />
-            <div className="about-photo-cap mono">
-              <span>{PROFILE.name}</span>
-              <span>CAPCUT + REELS</span>
+        <ScrollBand className="container" yOffset={40}>
+          <div className="about-layout">
+            <div className="about-photo-frame">
+              <ParallaxFrame distance={28}>
+                <img
+                  src={PROFILE.profileImage}
+                  alt="Asad video editing workspace"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              </ParallaxFrame>
+              <div className="about-photo-cap mono">
+                <span>{PROFILE.name}</span>
+                <span>CAPCUT + REELS</span>
+              </div>
             </div>
-          </motion.div>
 
-          <motion.div
-            className="about-copy"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.75, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <span className="section-kicker mono">Behind the cuts</span>
-            <h2 className="section-title" id="aboutHeading">
-              Sharp instincts. <span className="serif-it">Obsessed</span> with detail.
-            </h2>
-            <p>
-              I started editing strictly on mobile with <strong>CapCut</strong>, breaking down what
-              actually makes a Reel hold attention — and teaching those tricks openly on Instagram
-              at <strong>{PROFILE.handle}</strong>.
-            </p>
-            <p>
-              Now scaling onto desktop alongside AI-assisted visual workflows, I care about one
-              thing above everything else: clean rhythm, honest storytelling, and cuts that feel
-              intentional down to the frame.
-            </p>
-            <div className="pill-list" style={{ marginTop: 8 }}>
-              {[
-                "CapCut Mobile & Desktop",
-                "Short-Form Reels",
-                "Motion Graphics",
-                "Color Grading",
-                "AI Visuals",
-                "Editing Tips",
-              ].map((tag) => (
-                <span className="pill" key={tag}>
-                  {tag}
-                </span>
-              ))}
+            <div className="about-copy">
+              <span className="section-kicker mono">Behind the cuts</span>
+              <h2 className="section-title" id="aboutHeading">
+                Sharp instincts. <span className="serif-it">Obsessed</span> with detail.
+              </h2>
+              <p>
+                I started editing strictly on mobile with <strong>CapCut</strong>, breaking down what
+                actually makes a Reel hold attention — and teaching those tricks openly on Instagram
+                at <strong>{PROFILE.handle}</strong>.
+              </p>
+              <p>
+                Now scaling onto desktop alongside AI-assisted visual workflows, I care about one
+                thing above everything else: clean rhythm, honest storytelling, and cuts that feel
+                intentional down to the frame.
+              </p>
+              <div className="pill-list" style={{ marginTop: 8 }}>
+                {[
+                  "CapCut Mobile & Desktop",
+                  "Short-Form Reels",
+                  "Motion Graphics",
+                  "Color Grading",
+                  "AI Visuals",
+                  "Editing Tips",
+                ].map((tag) => (
+                  <span className="pill" key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
-          </motion.div>
-        </div>
+          </div>
+        </ScrollBand>
       </section>
     </>
   );

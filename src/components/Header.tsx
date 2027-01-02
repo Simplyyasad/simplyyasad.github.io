@@ -21,8 +21,8 @@ const NAV_ITEMS = [
 ];
 
 const THEMES: { id: ThemeId; label: string; color: string }[] = [
-  { id: "obsidian", label: "Obsidian", color: "#050506" },
   { id: "light", label: "Light", color: "#f1f0ec" },
+  { id: "obsidian", label: "Obsidian", color: "#050506" },
   { id: "gold", label: "Gold", color: "#d4b483" },
 ];
 

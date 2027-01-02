@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Play } from "lucide-react";
+import {
+  PROFILE,
+  PROJECTS,
+  type ProjectCategory,
+  type ProjectItem,
+} from "../data/portfolio";
+import { sfx } from "../lib/sound";
+import { ScrollBand } from "./ScrollMotion";
 
 function InstagramIcon({ size = 20 }: { size?: number }) {
   return (
@@ -11,13 +19,6 @@ function InstagramIcon({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
-import {
-  PROFILE,
-  PROJECTS,
-  type ProjectCategory,
-  type ProjectItem,
-} from "../data/portfolio";
-import { sfx } from "../lib/sound";
 
 interface WorkSectionProps {
   onOpenProject: (project: ProjectItem) => void;
@@ -39,7 +40,7 @@ export function WorkSection({ onOpenProject }: WorkSectionProps) {
 
   return (
     <section className="section-pad section-rule" id="work" aria-labelledby="workHeading">
-      <div className="container">
+      <ScrollBand className="container" yOffset={42}>
         <div className="work-header">
           <div>
             <span className="section-kicker mono">Archive · 2026</span>
@@ -61,10 +62,9 @@ export function WorkSection({ onOpenProject }: WorkSectionProps) {
                   className={`filter-btn${active ? " active" : ""}`}
                   onMouseEnter={() => sfx.playHover()}
                   onClick={() => {
-                    sfx.playClick();
+                    sfx.playFilter();
                     setFilter(cat);
                   }}
-                  data-cursor="FILTER"
                 >
                   {active && (
                     <motion.span
@@ -87,12 +87,13 @@ export function WorkSection({ onOpenProject }: WorkSectionProps) {
                 key={project.id}
                 layout
                 className="work-card"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 34 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.94 }}
+                viewport={{ once: false, amount: "some" }}
                 transition={{
-                  duration: 0.5,
-                  delay: i * 0.05,
+                  duration: 0.6,
+                  delay: (i % 3) * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
@@ -105,7 +106,6 @@ export function WorkSection({ onOpenProject }: WorkSectionProps) {
                     onOpenProject(project);
                   }}
                   aria-label={`Open project: ${project.title}`}
-                  data-cursor="PLAY"
                 >
                   <div className={`work-media ${project.fit === "cover" ? "is-cover" : "is-frame"}`}>
                     <div className="work-media-top">
@@ -151,10 +151,11 @@ export function WorkSection({ onOpenProject }: WorkSectionProps) {
                 key="ig-cta-card"
                 layout
                 className="work-card"
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 34 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: false, amount: "some" }}
+                transition={{ duration: 0.6, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               >
                 <a
                   href={PROFILE.instagram}
@@ -163,7 +164,6 @@ export function WorkSection({ onOpenProject }: WorkSectionProps) {
                   className="work-ig-card"
                   onMouseEnter={() => sfx.playHover()}
                   onClick={() => sfx.playClick()}
-                  data-cursor="OPEN"
                 >
                   <InstagramIcon size={34} />
                   <span className="mono" style={{ color: "var(--text-2)" }}>
@@ -190,7 +190,7 @@ export function WorkSection({ onOpenProject }: WorkSectionProps) {
             )}
           </AnimatePresence>
         </motion.div>
-      </div>
+      </ScrollBand>
     </section>
   );
 }

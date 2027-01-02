@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Play } from "lucide-react";
 import { PROFILE, PROJECTS, type ProjectItem } from "../data/portfolio";
 import { sfx } from "../lib/sound";
@@ -12,9 +13,21 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero({ ready, onOpenProject }: HeroProps) {
   const featured = PROJECTS[0];
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
+  const titleY = useTransform(smooth, [0, 1], [0, -78]);
+  const titleOpacity = useTransform(smooth, [0, 0.85], [1, 0.18]);
+  const sideY = useTransform(smooth, [0, 1], [0, -38]);
+  const sideScale = useTransform(smooth, [0, 1], [1, 0.94]);
 
   return (
-    <section className="hero" id="top" aria-label="Introduction">
+    <section ref={sectionRef} className="hero" id="top" aria-label="Introduction">
       <div className="container">
         <motion.div
           className="hero-top-meta mono"
@@ -30,7 +43,7 @@ export function Hero({ ready, onOpenProject }: HeroProps) {
         </motion.div>
 
         <div className="hero-center">
-          <div>
+          <motion.div style={{ y: titleY, opacity: titleOpacity, willChange: "transform, opacity" }}>
             <h1 className="hero-title">
               {[
                 <>CRAFTING</>,
@@ -52,10 +65,11 @@ export function Hero({ ready, onOpenProject }: HeroProps) {
                 </span>
               ))}
             </h1>
-          </div>
+          </motion.div>
 
           <motion.div
             className="hero-side"
+            style={{ y: sideY, scale: sideScale, willChange: "transform" }}
             initial={{ opacity: 0, y: 22 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
             transition={{ duration: 0.75, delay: 0.35, ease: EASE }}
@@ -71,7 +85,6 @@ export function Hero({ ready, onOpenProject }: HeroProps) {
                 className="btn btn-primary"
                 onMouseEnter={() => sfx.playHover()}
                 onClick={() => sfx.playClick()}
-                data-cursor="VIEW"
               >
                 Selected Work <ArrowUpRight size={15} />
               </a>
@@ -80,7 +93,6 @@ export function Hero({ ready, onOpenProject }: HeroProps) {
                 className="btn btn-ghost"
                 onMouseEnter={() => sfx.playHover()}
                 onClick={() => sfx.playClick()}
-                data-cursor="READ"
               >
                 Editing Tips
               </a>
@@ -95,7 +107,6 @@ export function Hero({ ready, onOpenProject }: HeroProps) {
                 sfx.playWhoosh();
                 onOpenProject(featured);
               }}
-              data-cursor="PLAY"
               aria-label={`Play featured edit: ${featured.title}`}
             >
               <div className="hero-reel-thumb">

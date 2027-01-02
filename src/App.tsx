@@ -16,15 +16,17 @@ import { VideoModal } from "./components/VideoModal";
 import { PROFILE, PROJECTS, type ProjectItem } from "./data/portfolio";
 import { sfx } from "./lib/sound";
 
+const THEME_STORAGE_KEY = "asad-theme-v2";
+
 export function App() {
   const [theme, setTheme] = useState<ThemeId>(() => {
     try {
-      const saved = window.localStorage.getItem("asad-theme") as ThemeId | null;
-      if (saved === "obsidian" || saved === "light" || saved === "gold") return saved;
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
+      if (saved === "light" || saved === "obsidian" || saved === "gold") return saved;
     } catch {
       // ignore storage errors
     }
-    return "obsidian";
+    return "light";
   });
 
   const [preloaderOpen, setPreloaderOpen] = useState(true);
@@ -40,7 +42,7 @@ export function App() {
       metaTheme.setAttribute("content", theme === "light" ? "#f1f0ec" : "#050506");
     }
     try {
-      window.localStorage.setItem("asad-theme", theme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // ignore
     }
@@ -51,7 +53,7 @@ export function App() {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -65,6 +67,15 @@ export function App() {
       cancelAnimationFrame(raf);
       lenis.destroy();
     };
+  }, []);
+
+  // Ensure AudioContext unlocks cleanly on first user gesture if sound is enabled
+  useEffect(() => {
+    const unlock = () => {
+      if (sfx.isEnabled()) sfx.unlock();
+    };
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    return () => window.removeEventListener("pointerdown", unlock);
   }, []);
 
   const handleEnter = useCallback((withSound: boolean) => {
@@ -98,7 +109,6 @@ export function App() {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
     } catch {
-      // Fallback for older browsers
       const input = document.createElement("textarea");
       input.value = PROFILE.email;
       document.body.appendChild(input);

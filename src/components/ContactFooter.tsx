@@ -1,4 +1,9 @@
+import { useRef } from "react";
 import { ArrowUp, ArrowUpRight, Check, Copy, MessageCircle } from "lucide-react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { PROFILE } from "../data/portfolio";
+import { sfx } from "../lib/sound";
+import { ScrollBand } from "./ScrollMotion";
 
 function InstagramIcon({ size = 16 }: { size?: number }) {
   return (
@@ -9,9 +14,6 @@ function InstagramIcon({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
-import { motion } from "framer-motion";
-import { PROFILE } from "../data/portfolio";
-import { sfx } from "../lib/sound";
 
 interface ContactFooterProps {
   copied: boolean;
@@ -19,15 +21,19 @@ interface ContactFooterProps {
 }
 
 export function ContactFooter({ copied, onCopyEmail }: ContactFooterProps) {
+  const footRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: footRef,
+    offset: ["start end", "end end"],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 110, damping: 26 });
+  const markX = useTransform(smooth, [0, 1], ["-6%", "6%"]);
+  const markOpacity = useTransform(smooth, [0.1, 0.9], [0.25, 1]);
+
   return (
-    <footer className="section-rule contact-section" id="contact">
-      <div className="container">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-        >
+    <footer ref={footRef} className="section-rule contact-section" id="contact">
+      <ScrollBand className="container" yOffset={40}>
+        <div>
           <span className="section-kicker mono">Start a project</span>
           <h2 className="contact-heading">
             Let&apos;s cut something <span className="serif-it">unforgettable.</span>
@@ -46,7 +52,6 @@ export function ContactFooter({ copied, onCopyEmail }: ContactFooterProps) {
               className="btn btn-primary btn-lg"
               onMouseEnter={() => sfx.playHover()}
               onClick={() => sfx.playClick()}
-              data-cursor="OPEN"
             >
               <InstagramIcon size={16} /> DM on Instagram <ArrowUpRight size={15} />
             </a>
@@ -59,7 +64,6 @@ export function ContactFooter({ copied, onCopyEmail }: ContactFooterProps) {
               className="btn btn-ghost btn-lg"
               onMouseEnter={() => sfx.playHover()}
               onClick={() => sfx.playClick()}
-              data-cursor="OPEN"
             >
               <MessageCircle size={16} /> WhatsApp
             </a>
@@ -70,34 +74,36 @@ export function ContactFooter({ copied, onCopyEmail }: ContactFooterProps) {
               className="btn btn-ghost btn-lg"
               onMouseEnter={() => sfx.playHover()}
               onClick={onCopyEmail}
-              data-cursor="COPY"
             >
               {copied ? <Check size={16} /> : <Copy size={16} />}
               {copied ? "Email Copied" : PROFILE.email}
             </button>
           </div>
-        </motion.div>
+        </div>
 
         <div className="footer-bar mono">
           <span>
             © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.handle}
           </span>
-          <span>Obsidian Edition · Built for Motion</span>
+          <span>Studio Edition · Built for Motion</span>
           <a
             href="#top"
             style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--text)" }}
             onMouseEnter={() => sfx.playHover()}
             onClick={() => sfx.playClick()}
-            data-cursor="TOP"
           >
             Back to top <ArrowUp size={13} />
           </a>
         </div>
 
-        <div className="footer-wordmark" aria-hidden="true">
+        <motion.div
+          className="footer-wordmark"
+          style={{ x: markX, opacity: markOpacity, willChange: "transform, opacity" }}
+          aria-hidden="true"
+        >
           {PROFILE.name}
-        </div>
-      </div>
+        </motion.div>
+      </ScrollBand>
     </footer>
   );
 }
